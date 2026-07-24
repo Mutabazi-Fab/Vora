@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   MapPin, Navigation, User, ShieldAlert, DollarSign, Calendar, LogOut, 
   Plus, Trash2, Star, Award, UploadCloud, ShieldCheck, Car, CheckCircle2, 
-  Compass, AlertTriangle, Lock, LogIn, UserPlus, Home
+  Compass, AlertTriangle, Lock, LogIn, UserPlus, Home, Clock
 } from 'lucide-react';
 import './App.css';
 
@@ -23,10 +23,10 @@ function App() {
 
   // Booking States
   const [bookingForm, setBookingForm] = useState({
-    pickup: 'Kimironko Market',
+    pickup: '',
     pickupLat: -1.9360,
     pickupLon: 30.1260,
-    destination: 'Kigali Heights',
+    destination: '',
     destinationLat: -1.9441,
     destinationLon: 30.0889,
     requestedVehicleType: 'MOTO',
@@ -95,6 +95,21 @@ function App() {
     const interval = setInterval(fetchZones, 10000);
     return () => clearInterval(interval);
   }, []);
+
+  // Auto-dismiss alert notifications after 4.5s
+  useEffect(() => {
+    if (successMsg) {
+      const timer = setTimeout(() => setSuccessMsg(''), 4500);
+      return () => clearTimeout(timer);
+    }
+  }, [successMsg]);
+
+  useEffect(() => {
+    if (errorMsg) {
+      const timer = setTimeout(() => setErrorMsg(''), 4500);
+      return () => clearTimeout(timer);
+    }
+  }, [errorMsg]);
 
   useEffect(() => {
     if (currentUser) {
@@ -315,7 +330,6 @@ function App() {
         } else {
           setCurrentUser(data);
           setRoleMode(data.activeMode);
-          setSuccessMsg("Welcome back!");
           fetchUserData(data.id);
         }
       }
@@ -599,9 +613,9 @@ function App() {
         )}
       </header>
 
-      {/* Global Alert Banners */}
-      {errorMsg && <div className="badge badge-rejected" style={{ margin: '1rem 2rem 0 2rem', textAlign: 'center' }}>{errorMsg}</div>}
-      {successMsg && <div className="badge badge-approved" style={{ margin: '1rem 2rem 0 2rem', textAlign: 'center' }}>{successMsg}</div>}
+      {/* Global Alert Banners (Logged Out Only) */}
+      {!currentUser && errorMsg && <div className="badge badge-rejected" style={{ margin: '1rem 2rem 0 2rem', textAlign: 'center' }}>{errorMsg}</div>}
+      {!currentUser && successMsg && <div className="badge badge-approved" style={{ margin: '1rem 2rem 0 2rem', textAlign: 'center' }}>{successMsg}</div>}
 
       {/* Logged Out View */}
       {!currentUser ? (
@@ -717,6 +731,16 @@ function App() {
                 <span>Home</span>
               </button>
 
+              {roleMode === 'PASSENGER' && (
+                <button 
+                  className={`tab-btn ${activeTab === 'book' ? 'active' : ''}`}
+                  onClick={() => { setActiveTab('book'); setErrorMsg(''); setSuccessMsg(''); }}
+                >
+                  <MapPin size={16} />
+                  <span>Book Ride</span>
+                </button>
+              )}
+
               {roleMode === 'PASSENGER' ? (
                 <button 
                   className={`tab-btn ${activeTab === 'referrals' ? 'active' : ''}`}
@@ -765,12 +789,18 @@ function App() {
           </nav>
 
           <div className="app-content">
+            {/* Global Alert Banners (Logged In) */}
+            {errorMsg && <div className="badge badge-rejected" style={{ marginBottom: '1.25rem', textAlign: 'center', width: '100%' }}>{errorMsg}</div>}
+            {successMsg && <div className="badge badge-approved" style={{ marginBottom: '1.25rem', textAlign: 'center', width: '100%' }}>{successMsg}</div>}
           
           {/* Left Column Sidebar */}
           <div className="sidebar-panel">
-            <div style={{ padding: '0 0.5rem', marginBottom: '0.25rem' }}>
+            <div style={{ padding: '0 0.5rem', marginBottom: '1.25rem' }}>
               <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Welcome back,</span>
-              <div style={{ fontWeight: '800', fontFamily: 'Outfit', fontSize: '1.3rem', color: 'var(--text-primary)' }}>{currentUser.name}</div>
+              <div style={{ fontWeight: '800', fontFamily: 'Outfit', fontSize: '1.6rem', color: 'var(--text-primary)', lineHeight: '1.2' }}>{currentUser.name}</div>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.4rem', lineHeight: '1.4' }}>
+                Your trusted peer-to-peer ride partner in Kigali. Connecting you to reliable local drivers and comfortable trips across the city.
+              </p>
             </div>
 
             {/* Global User Profile Tab View */}
@@ -829,7 +859,63 @@ function App() {
             {/* Forms Panel based on Mode */}
             {activeTab !== 'profile' && (roleMode === 'PASSENGER' ? (
               <>
+                {/* Stats Banners Row (Home Dashboard Option) */}
                 {activeTab === 'dashboard' && (
+                  <>
+                    <div className="stats-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem', marginBottom: '1.25rem', width: '100%' }}>
+                      <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', padding: '1.5rem' }}>
+                        <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>Rides Taken</span>
+                        <strong style={{ fontSize: '2rem', color: 'var(--accent-emerald)', fontFamily: 'Outfit', fontWeight: '800' }}>18 Rides</strong>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>All-time history on Vora</span>
+                      </div>
+                      <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', padding: '1.5rem' }}>
+                        <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>Weekly Spending</span>
+                        <strong style={{ fontSize: '2rem', color: 'var(--accent-emerald)', fontFamily: 'Outfit', fontWeight: '800' }}>12,600 RWF</strong>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Past 7 days expenditures</span>
+                      </div>
+                      <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', padding: '1.5rem' }}>
+                        <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>Monthly Spending</span>
+                        <strong style={{ fontSize: '2rem', color: 'var(--accent-emerald)', fontFamily: 'Outfit', fontWeight: '800' }}>45,800 RWF</strong>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Past 30 days expenditures</span>
+                      </div>
+                    </div>
+
+                    {/* Recent Rides Activity Panel */}
+                    <div className="glass-card" style={{ width: '100%', marginBottom: '1.25rem' }}>
+                      <div className="card-title">
+                        <Clock size={18} />
+                        <span>Recent Rides Activity</span>
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                        <div className="list-item" style={{ padding: '0.75rem 0' }}>
+                          <div>
+                            <strong style={{ fontSize: '0.9rem' }}>Kimironko Market &rarr; Kigali Heights</strong>
+                            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Today, 9:24 AM • Moto Rider</div>
+                          </div>
+                          <span style={{ fontWeight: '700', color: 'var(--accent-emerald)' }}>1,400 RWF</span>
+                        </div>
+                        <div className="list-item" style={{ padding: '0.75rem 0' }}>
+                          <div>
+                            <strong style={{ fontSize: '0.9rem' }}>Kigali Heights &rarr; Downtown Kigali</strong>
+                            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Yesterday, 5:12 PM • Car Owner</div>
+                          </div>
+                          <span style={{ fontWeight: '700', color: 'var(--accent-emerald)' }}>2,800 RWF</span>
+                        </div>
+                      </div>
+                      
+                      {/* CTA to Book Another Ride */}
+                      <button 
+                        className="btn" 
+                        style={{ width: '100%', marginTop: '1.25rem', padding: '0.85rem' }}
+                        onClick={() => { setActiveTab('book'); setErrorMsg(''); setSuccessMsg(''); }}
+                      >
+                        <MapPin size={16} /> Book Another Ride
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                {activeTab === 'book' && (
                   !activeTrip ? (
                     <div className="glass-card">
                       <div className="card-title">
@@ -855,7 +941,7 @@ function App() {
                       <div className="form-group">
                         <label>Pickup Location</label>
                         <input 
-                          type="text" className="input-field" required placeholder="e.g. KG 562 St, Kimironko"
+                          type="text" className="input-field" required placeholder="e.g. Kimironko Market or KK 354 St"
                           value={bookingForm.pickup}
                           onChange={e => {
                             const val = e.target.value;
@@ -873,7 +959,7 @@ function App() {
                       <div className="form-group">
                         <label>Destination Location</label>
                         <input 
-                          type="text" className="input-field" required placeholder="e.g. KG 12 Heights, Kigali"
+                          type="text" className="input-field" required placeholder="e.g. Kigali Heights or KN 12 St"
                           value={bookingForm.destination}
                           onChange={e => {
                             const val = e.target.value;
@@ -998,6 +1084,57 @@ function App() {
               <>
                 {activeTab === 'dashboard' && (
                   <>
+                    {/* Stats Banners Row (Driver Dashboard Option) */}
+                    <div className="stats-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem', marginBottom: '1.25rem', width: '100%' }}>
+                      <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', padding: '1.5rem' }}>
+                        <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>Trips Completed</span>
+                        <strong style={{ fontSize: '2rem', color: 'var(--accent-emerald)', fontFamily: 'Outfit', fontWeight: '800' }}>42 Trips</strong>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>All-time history on Vora</span>
+                      </div>
+                      <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', padding: '1.5rem' }}>
+                        <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>Weekly Earnings</span>
+                        <strong style={{ fontSize: '2rem', color: 'var(--accent-emerald)', fontFamily: 'Outfit', fontWeight: '800' }}>84,000 RWF</strong>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Past 7 days income</span>
+                      </div>
+                      <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', padding: '1.5rem' }}>
+                        <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>Monthly Earnings</span>
+                        <strong style={{ fontSize: '2rem', color: 'var(--accent-emerald)', fontFamily: 'Outfit', fontWeight: '800' }}>312,000 RWF</strong>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Past 30 days income</span>
+                      </div>
+                    </div>
+
+                    {/* Recent Earnings Activity Panel */}
+                    <div className="glass-card" style={{ width: '100%', marginBottom: '1.25rem' }}>
+                      <div className="card-title">
+                        <Clock size={18} />
+                        <span>Recent Earnings Activity</span>
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                        <div className="list-item" style={{ padding: '0.75rem 0' }}>
+                          <div>
+                            <strong style={{ fontSize: '0.9rem' }}>Downtown Kigali &rarr; Kimironko</strong>
+                            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Today, 8:40 AM • Completed</div>
+                          </div>
+                           <span style={{ fontWeight: '700', color: 'var(--accent-emerald)' }}>+3,200 RWF</span>
+                        </div>
+                        <div className="list-item" style={{ padding: '0.75rem 0' }}>
+                          <div>
+                            <strong style={{ fontSize: '0.9rem' }}>Kigali Heights &rarr; Kimironko Market</strong>
+                            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Yesterday, 3:15 PM • Completed</div>
+                          </div>
+                          <span style={{ fontWeight: '700', color: 'var(--accent-emerald)' }}>+2,100 RWF</span>
+                        </div>
+                      </div>
+                      
+                      {/* CTA to Update Hours */}
+                      <button 
+                        className="btn" 
+                        style={{ width: '100%', marginTop: '1.25rem', padding: '0.85rem' }}
+                        onClick={() => { setActiveTab('schedule'); setErrorMsg(''); setSuccessMsg(''); }}
+                      >
+                        <Calendar size={16} /> Update Work Hours
+                      </button>
+                    </div>
                     {driverProfile ? (
                       <div className="glass-card">
                         <div className="card-title">
