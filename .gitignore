@@ -38,3 +38,7 @@ build/
 **/dist-ssr/
 **/*.local
 
+# Mobile Specification
+VORA_MOBILE_FLUTTER_SPEC.md
+
+
