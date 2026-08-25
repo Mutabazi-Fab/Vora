@@ -11,7 +11,10 @@ import java.util.Optional;
 @Repository
 public interface DriverProfileRepository extends JpaRepository<DriverProfile, Long> {
     Optional<DriverProfile> findByUserId(Long userId);
+
     List<DriverProfile> findByStatus(VerificationStatus status);
+
     List<DriverProfile> findByIsOnlineAndStatus(Boolean isOnline, VerificationStatus status);
+
     List<DriverProfile> findByOwnerPhoneNumberAndStatus(String ownerPhoneNumber, VerificationStatus status);
 }

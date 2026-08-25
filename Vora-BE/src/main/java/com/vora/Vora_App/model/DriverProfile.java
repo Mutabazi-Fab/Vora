@@ -57,12 +57,12 @@ public class DriverProfile {
 
     // Owner Permission Fields
     private String ownerPhoneNumber;
-    
+
     @Enumerated(EnumType.STRING)
     private OwnerApprovalType ownerApprovalType;
-    
+
     private String signedAuthorizationUrl;
-    
+
     @Builder.Default
     private Boolean ownerApproved = false;
 

@@ -10,5 +10,6 @@ import java.util.List;
 @Repository
 public interface DriverScheduleRepository extends JpaRepository<DriverSchedule, Long> {
     List<DriverSchedule> findByDriverId(Long driverId);
+
     List<DriverSchedule> findByDayOfWeek(DayOfWeek dayOfWeek);
 }

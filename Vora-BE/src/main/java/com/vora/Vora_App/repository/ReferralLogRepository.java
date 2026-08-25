@@ -10,5 +10,6 @@ import java.util.Optional;
 @Repository
 public interface ReferralLogRepository extends JpaRepository<ReferralLog, Long> {
     Optional<ReferralLog> findByRefereeId(Long refereeId);
+
     List<ReferralLog> findByReferrerId(Long referrerId);
 }
